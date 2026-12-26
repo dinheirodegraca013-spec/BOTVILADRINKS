@@ -21,7 +21,7 @@ function page(id){document.querySelectorAll('.page').forEach(e=>e.hidden=e.id!==
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
 async function load(){
   state=await api('state');$('login').hidden=true;$('panel').hidden=false;$('logout').hidden=false;
-  for(const id of ['campaignList','previewList','contactList','flowList','inboxList','report'])$(id).replaceChildren();
+  for(const id of ['campaignList','previewList','contactList','flowList','inboxList','eventList','report'])$(id).replaceChildren();
   for(const c of state.campaigns){
     const el=row('campaignList',c.title,c.channel+(c.tag?' · '+c.tag:'')+(c.scheduled_at?' · '+new Date(c.scheduled_at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):''),async()=>{await api('preview',{id:c.id});await load();notice('Prévia gerada')},'Gerar prévia');
     if(c.channel==='Instagram'){
@@ -48,6 +48,12 @@ async function load(){
     }
   }
   for(const f of state.flows)row('flowList',f.title,f.channel+' · '+f.trigger+' · '+f.keyword+' · '+f.steps.length+' etapas');
+  for(const e of (state.events||[])){
+    const count=(state.rsvps||[]).filter(r=>r.event_id===e.id&&r.status==='confirmed').length;
+    const detail=new Date(e.starts_at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+' · '+e.venue+' · '+count+(e.capacity?' / '+e.capacity:'')+' confirmados';
+    const el=row('eventList',e.title,detail);
+    const b=document.createElement('button');b.className='secondary';b.textContent='Registrar VIP';b.onclick=()=>run(async()=>{const name=prompt('Nome da pessoa');if(!name)return;const address=prompt('Instagram ou telefone');if(!address)return;await api('rsvp',{event_id:e.id,name,address});await load();notice('Presença confirmada')});el.append(document.createElement('br'),b);
+  }
   for(const m of state.inbox)row('inboxList',m.name+' · '+m.channel,(m.kind==='simulation'?'Simulação':'Recebida')+'\n'+m.text+(m.reply?'\nResposta: '+m.reply:''),m.kind==='message'&&['Instagram','Facebook'].includes(m.channel)?async()=>{const text=prompt('Texto para enviar pelo Instagram');if(!text||!confirm('Enviar esta mensagem para o contato?'))return;await api(m.channel==='Instagram'?'send_instagram':'send_facebook',{id:m.id,text});notice('Envio aceito pela Meta')}:null,'Enviar texto');
   for(const [label,n] of [['Contatos',state.contacts.length],['Autorizados',state.contacts.filter(c=>c.consent).length],['Campanhas',state.campaigns.length],['Fluxos',state.flows.length],['Prévias',state.previews.length],['Conversas',state.inbox.filter(c=>c.kind==='message').length],...['pending','sending','sent','skipped','failed','uncertain'].map(k=>['Fila · '+k,state.jobs.filter(j=>j.status===k).length])])row('report',label,String(n));
 }
@@ -61,6 +67,7 @@ $('campaignForm').onsubmit=e=>{e.preventDefault();run(async()=>{
   await api('campaign',{title:$('campaignTitle').value,channel:$('campaignChannel').value,message:$('campaignMessage').value,tag:$('campaignTag').value,scheduled_at:local?local+':00-03:00':null,flyer_url});
   e.target.reset();await load();notice('Campanha salva')
 })};
+$('eventForm').onsubmit=e=>{e.preventDefault();run(async()=>{const local=$('eventStarts').value;if(!local)throw Error('Informe a data do evento.');await api('event',{title:$('eventTitle').value,starts_at:local+':00-03:00',venue:$('eventVenue').value,capacity:$('eventCapacity').value});e.target.reset();await load();notice('Evento publicado')})};
 let steps=[{reply:'Oi, {nome}! Quer receber a programação?',expect:'QUERO'}];
 function draw(){
   $('steps').replaceChildren();
