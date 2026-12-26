@@ -18,7 +18,7 @@ export default async function handler(req,res){
     }
     const {token,user}=await admin(req);
     if(action==='state'){
-      const names=['vila_contacts','vila_campaigns','vila_flows','vila_inbox','vila_previews','vila_jobs'];
+      const names=['vila_contacts','vila_campaigns','vila_flows','vila_inbox','vila_previews','vila_jobs','vila_events','vila_rsvps'];
       const data=await Promise.all(names.map(n=>table(n,token,'select=*&order=created_at.desc&limit=500')));
       return res.status(200).json(Object.fromEntries(names.map((n,i)=>[n.replace('vila_',''),data[i]])));
     }
