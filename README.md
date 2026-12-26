@@ -1,12 +1,12 @@
 # Vila Drinks Automation
 
-Painel para Vercel Functions e Supabase. Interface responsiva em português, campanhas, flyers, contatos com autorização, fluxos de mensagens e fila de Instagram com janela de 48 horas. O projeto usa JavaScript nativo, sem instalação de dependências.
+Painel para Vercel Functions e Supabase. Interface responsiva em português, campanhas, flyers, contatos com autorização, fluxos de mensagens, fila de Instagram com janela de 48 horas e gestão de eventos com lista VIP e check-in. O projeto usa JavaScript nativo.
 
 ## Estado e limites
 
 A fila envia somente para contatos cadastrados com autorização documentada e mensagem recebida pelo Instagram nas últimas 24 horas. A elegibilidade é conferida novamente no momento do envio. A Meta pode impor outras limitações. Contatos que perderem a janela são ignorados. O flyer tem prioridade sobre o texto quando ambos estão presentes. Não há importação ou envio para todos os seguidores. A API não fornece essa lista para disparos.
 
-O webhook recebe mensagens do Instagram, Facebook e WhatsApp quando configurado. A automação real de palavras-chave e etapas está implementada para mensagens recebidas do Instagram. Comentários e stories podem ser simulados no painel, mas o envio automático de respostas privadas a comentários ainda não está implementado. Facebook permite resposta manual de texto em janela válida. WhatsApp permite envio individual de um modelo aprovado, com consentimento registrado. O modelo deve ser estático, sem parâmetros de corpo. Um cabeçalho de imagem pode ser configurado. Não há fila de campanhas WhatsApp ou Facebook. Não há integração de IA. O sistema não foi validado contra uma conta Meta real.
+O webhook recebe mensagens do Instagram, Facebook e WhatsApp quando configurado. A automação real de palavras-chave e etapas está implementada para mensagens recebidas do Instagram, incluindo boas-vindas na primeira conversa. Comentários e stories podem ser simulados no painel, mas o envio automático de respostas privadas a comentários ainda não está implementado. Facebook permite resposta manual de texto em janela válida. WhatsApp permite envio individual de um modelo aprovado, com consentimento registrado. O modelo deve ser estático, sem parâmetros de corpo. Um cabeçalho de imagem pode ser configurado. A aba Eventos/VIP cria eventos, registra RSVP, evita duplicidade e registra check-in. Não há integração de IA. O sistema ainda depende de configuração e aprovação da Meta para testes reais de envio.
 
 ## Instalação
 
@@ -18,6 +18,7 @@ O webhook recebe mensagens do Instagram, Facebook e WhatsApp quando configurado.
 6. Configure o callback HTTPS /api/meta na Meta. A URL precisa estar acessível à Meta sem autenticação Vercel. Verifique a proteção de deployment e use uma configuração de acesso adequada ao webhook mantendo a autenticação do painel e a validação de assinatura. Assine os campos de mensagens necessários. Solicite revisão do aplicativo quando aplicável.
 7. Mantenha `META_SEND_ENABLED=false` e `META_AUTOMATION_ENABLED=false` durante testes. Ative envios somente após testar com uma conta autorizada. A automação de mensagens requer ambas as variáveis em `true`.
 8. Para a fila, configure `CRON_SECRET` aleatório na Vercel e no Vault do Supabase como `vila_cron_secret`. Salve a URL HTTPS do worker no Vault como `vila_worker_url`. Habilite pg_cron e pg_net e execute `sql/schedule.sql`. A fila só envia quando `META_SEND_ENABLED=true`. Ajuste o agendamento conforme sua necessidade e limites do plano.
+9. Para eventos, use a aba `Eventos/VIP`. Publique o evento, registre convidados e use o botão de check-in na entrada. Os registros ficam em `vila_events` e `vila_rsvps`.
 
 ## Uso
 
