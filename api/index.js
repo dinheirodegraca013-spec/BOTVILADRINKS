@@ -67,6 +67,12 @@ export default async function handler(req,res){
       const [contact]=await table('vila_contacts',token,'select=id&address=eq.'+encodeURIComponent(address)+'&limit=1');
       const [rsvp]=await insert('vila_rsvps',token,{event_id:event.id,contact_id:contact?.id||null,name,address,source:cleanText(b.source,60)||'panel'});
       return res.status(200).json({ok:true,rsvp});
+    }else if(action==='checkin'){
+      if(!b.id)bad('RSVP inválido.');
+      const [rsvp]=await table('vila_rsvps',token,'select=*&id=eq.'+encodeURIComponent(b.id));
+      if(!rsvp)bad('RSVP não encontrado.',404);
+      await supa('/rest/v1/vila_rsvps?id=eq.'+encodeURIComponent(rsvp.id),{token,method:'PATCH',body:{status:'checked_in'}});
+      return res.status(200).json({ok:true});
     }else if(action==='event_report'){
       const events=await table('vila_events',token,'select=*&order=starts_at.desc&limit=100');
       const rsvps=await table('vila_rsvps',token,'select=*&order=created_at.desc&limit=10000');
