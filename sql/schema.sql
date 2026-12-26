@@ -197,3 +197,19 @@ begin
 end $$;
 revoke all on function public.vila_route_instagram(uuid) from public,anon,authenticated;
 grant execute on function public.vila_route_instagram(uuid) to service_role;
+
+-- Registro de tentativa antes de enviar um modelo WhatsApp.
+create table if not exists public.vila_manual_sends (
+  id uuid primary key default gen_random_uuid(),
+  campaign_id uuid not null references public.vila_campaigns(id),
+  contact_id uuid not null references public.vila_contacts(id),
+  status text not null default 'uncertain', created_at timestamptz not null default now(),
+  unique(campaign_id,contact_id)
+);
+alter table public.vila_manual_sends enable row level security;
+revoke all on public.vila_manual_sends from anon,authenticated;
+grant select,insert,update on public.vila_manual_sends to authenticated;
+grant all on public.vila_manual_sends to service_role;
+create policy vila_manual_admin on public.vila_manual_sends for all to authenticated
+using (exists(select 1 from public.vila_admins a where a.user_id=(select auth.uid())))
+with check (exists(select 1 from public.vila_admins a where a.user_id=(select auth.uid())));

@@ -1,6 +1,6 @@
 import {admin,supa,table,insert} from '../lib/supabase.js';
 import {cleanText,personalize,eligibleInstagram} from '../lib/logic.js';
-import {sendInstagram,flyerAllowed} from '../lib/meta.js';
+import {sendInstagram,flyerAllowed,sendFacebook,sendWhatsAppTemplate} from '../lib/meta.js';
 const channels=['Instagram','Facebook','WhatsApp'];
 function bad(message,status=400){const e=new Error(message);e.status=status;throw e}
 export default async function handler(req,res){
@@ -59,6 +59,26 @@ export default async function handler(req,res){
       const flows=await table('vila_flows',token,'select=*&channel=eq.'+encodeURIComponent(b.channel)+'&trigger=eq.'+encodeURIComponent(b.trigger)+'&order=created_at.desc');
       const f=flows.find(x=>incoming.toLowerCase().includes(x.keyword.toLowerCase()));
       await insert('vila_inbox',token,{channel:b.channel,external_id:'simulado',name,kind:'simulation',text:incoming,reply:f?personalize(f.steps[0].reply,name):'Sem fluxo correspondente.'});
+    }else if(action==='send_whatsapp'){
+      if(process.env.META_SEND_ENABLED!=='true')bad('Envios reais desativados.',403);
+      const [c]=await table('vila_contacts',token,'select=*&id=eq.'+encodeURIComponent(b.contact_id));
+      const [k]=await table('vila_campaigns',token,'select=*&id=eq.'+encodeURIComponent(b.campaign_id));
+      if(!c||!k||c.channel!=='WhatsApp'||k.channel!=='WhatsApp'||!c.consent||!c.consent_source)bad('Contato sem autorização ou campanha inválida.',403);
+      if(!process.env.META_WHATSAPP_TEMPLATE_NAME)bad('Modelo WhatsApp não configurado.');
+      const [attempt]=await insert('vila_manual_sends',token,{campaign_id:k.id,contact_id:c.id});
+      try{
+        await sendWhatsAppTemplate(c.address.replace(/^\+/,''),k.flyer_url);
+        await supa('/rest/v1/vila_manual_sends?id=eq.'+attempt.id,{token,method:'PATCH',body:{status:'sent'}});
+      }catch{bad('Resultado incerto ou recusado. Confira a tentativa antes de repetir.',502)}
+      return res.status(200).json({ok:true});
+    }else if(action==='send_facebook'){
+      if(process.env.META_SEND_ENABLED!=='true')bad('Envios reais desativados.',403);
+      const [m]=await table('vila_inbox',token,'select=*&id=eq.'+encodeURIComponent(b.id));
+      const text=cleanText(b.text,1000);
+      if(!m||m.channel!=='Facebook'||m.kind!=='message'||!eligibleInstagram(m.received_at)||!text)bad('Conversa fora da janela padrão.',403);
+      const result=await sendFacebook(m.external_id,text);
+      await insert('vila_send_log',token,{inbox_id:m.id,channel:'Facebook',provider_id:String(result.message_id||''),sent_by:user.id});
+      return res.status(200).json({ok:true});
     }else if(action==='send_instagram'){
       if(process.env.META_SEND_ENABLED!=='true')bad('Envios reais desativados.',403);
       const [m]=await table('vila_inbox',token,'select=*&id=eq.'+encodeURIComponent(b.id));

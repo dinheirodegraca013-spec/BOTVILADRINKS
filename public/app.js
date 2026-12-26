@@ -33,10 +33,22 @@ async function load(){
     if(c.flyer_url&&c.flyer_url.startsWith('https://')){const img=new Image();img.className='flyer';img.alt='Flyer';img.src=c.flyer_url;el.append(img)}
   }
   for(const p of state.previews)row('previewList','Prévia',p.message);
-  for(const c of state.contacts)row('contactList',c.name,c.channel+' · '+c.address+' · '+(c.consent?'Autorizado':'Sem autorização')+' · '+c.tags,
+  for(const c of state.contacts){const contactRow=row('contactList',c.name,c.channel+' · '+c.address+' · '+(c.consent?'Autorizado':'Sem autorização')+' · '+c.tags,
     async()=>{if(c.consent){await api('consent',{id:c.id,consent:false})}else{const source=prompt('Origem e data da autorização');if(!source)return;await api('consent',{id:c.id,consent:true,consent_source:source})}await load()},c.consent?'Revogar autorização':'Registrar autorização');
+    if(c.channel==='WhatsApp'&&c.consent){
+      const b=document.createElement('button');b.className='secondary';b.textContent='Enviar modelo WhatsApp';
+      b.onclick=()=>run(async()=>{
+        const campaigns=state.campaigns.filter(k=>k.channel==='WhatsApp');
+        if(!campaigns.length)return notice('Crie uma campanha WhatsApp primeiro.');
+        const selection=prompt(campaigns.map((k,i)=>(i+1)+' · '+k.title).join('\n')+'\nNúmero da campanha');
+        if(!selection)return;const k=campaigns[Number(selection)-1];if(!k)return notice('Seleção inválida.');
+        if(!confirm('Enviar o modelo aprovado configurado pela equipe para '+c.name+'? Pode haver cobrança.'))return;
+        await api('send_whatsapp',{contact_id:c.id,campaign_id:k.id});notice('Envio aceito pela Meta');await load()
+      });contactRow.append(document.createElement('br'),b)
+    }
+  }
   for(const f of state.flows)row('flowList',f.title,f.channel+' · '+f.trigger+' · '+f.keyword+' · '+f.steps.length+' etapas');
-  for(const m of state.inbox)row('inboxList',m.name+' · '+m.channel,(m.kind==='simulation'?'Simulação':'Recebida')+'\n'+m.text+(m.reply?'\nResposta: '+m.reply:''),m.kind==='message'&&m.channel==='Instagram'?async()=>{const text=prompt('Texto para enviar pelo Instagram');if(!text||!confirm('Enviar esta mensagem para o contato?'))return;await api('send_instagram',{id:m.id,text});notice('Envio aceito pela Meta')}:null,'Enviar texto');
+  for(const m of state.inbox)row('inboxList',m.name+' · '+m.channel,(m.kind==='simulation'?'Simulação':'Recebida')+'\n'+m.text+(m.reply?'\nResposta: '+m.reply:''),m.kind==='message'&&['Instagram','Facebook'].includes(m.channel)?async()=>{const text=prompt('Texto para enviar pelo Instagram');if(!text||!confirm('Enviar esta mensagem para o contato?'))return;await api(m.channel==='Instagram'?'send_instagram':'send_facebook',{id:m.id,text});notice('Envio aceito pela Meta')}:null,'Enviar texto');
   for(const [label,n] of [['Contatos',state.contacts.length],['Autorizados',state.contacts.filter(c=>c.consent).length],['Campanhas',state.campaigns.length],['Fluxos',state.flows.length],['Prévias',state.previews.length],['Conversas',state.inbox.filter(c=>c.kind==='message').length],...['pending','sending','sent','skipped','failed','uncertain'].map(k=>['Fila · '+k,state.jobs.filter(j=>j.status===k).length])])row('report',label,String(n));
 }
 $('loginForm').onsubmit=e=>{e.preventDefault();run(async()=>{session(await api('login',{email:$('email').value,password:$('password').value}));$('password').value='';try{await load()}catch(e){logout();throw e}})};
