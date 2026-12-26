@@ -34,6 +34,15 @@ export default async function handler(req,res){
         const headers={apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'};
         for(const m of inserted.filter(x=>x.channel==='Instagram')){
           try{
+            // A welcome message is sent only after the person starts a conversation.
+            // Instagram does not expose a supported "new follower" event.
+            const prior=await fetch(url+'/rest/v1/vila_inbox?channel=eq.Instagram&external_id=eq.'+encodeURIComponent(m.external_id)+'&select=id&order=created_at.asc&limit=2',{headers});
+            const priorRows=prior.ok?await prior.json():[];
+            if(priorRows.length===1){
+              const welcome=process.env.META_WELCOME_MESSAGE||'Oi, seja bem-vindo(a) ao Vila Drinks! 🎉 Quer receber a programação e os próximos convites VIP?';
+              const sent=await sendInstagram(m.external_id,{text:welcome});
+              await fetch(url+'/rest/v1/vila_send_log',{method:'POST',headers,body:JSON.stringify({inbox_id:m.id,channel:'Instagram',provider_id:String(sent.message_id||''),sent_by:null})});
+            }
             const routed=await fetch(url+'/rest/v1/rpc/vila_route_instagram',{method:'POST',headers,body:JSON.stringify({p_inbox:m.id})});
             if(!routed.ok)continue;
             const reply=await routed.json();
