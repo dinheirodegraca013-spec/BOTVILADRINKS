@@ -1,7 +1,8 @@
 import {timingSafeEqual} from 'node:crypto';
 import {signatureValid,normalizeMeta} from '../lib/logic.js';
 import {rawBody} from '../lib/raw.js';
-import {sendInstagram} from '../lib/meta.js';
+import {sendInstagram,sendWhatsAppText} from '../lib/meta.js';
+import {answerVilaDrinks} from '../lib/openai.js';
 export const config={api:{bodyParser:false}};
 export default async function handler(req,res){
   try{
@@ -30,6 +31,19 @@ export default async function handler(req,res){
         headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=representation'},body:JSON.stringify(rows)});
       if(!r.ok)return res.status(503).end();
       const inserted=await r.json();
+      if(process.env.OPENAI_ENABLED==='true'&&process.env.META_SEND_ENABLED==='true'){
+        const headers={apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'};
+        const events=await fetch(url+'/rest/v1/vila_events?status=eq.published&starts_at=gte.'+encodeURIComponent(new Date().toISOString())+'&select=title,starts_at,venue&order=starts_at.asc&limit=10',{headers});
+        const context=events.ok?await events.json():[];
+        for(const m of inserted.filter(x=>x.channel==='WhatsApp')){
+          try{
+            const answer=await answerVilaDrinks(m.text,context);
+            if(!answer)continue;
+            const sent=await sendWhatsAppText(m.external_id,answer);
+            await fetch(url+'/rest/v1/vila_send_log',{method:'POST',headers,body:JSON.stringify({inbox_id:m.id,channel:'WhatsApp',provider_id:String(sent.messages?.[0]?.id||''),sent_by:null})});
+          }catch{/* Mantém a conversa para atendimento humano. */}
+        }
+      }
       if(process.env.META_AUTOMATION_ENABLED==='true'&&process.env.META_SEND_ENABLED==='true'){
         const headers={apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'};
         for(const m of inserted.filter(x=>x.channel==='Instagram')){
