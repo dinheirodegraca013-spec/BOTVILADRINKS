@@ -41,6 +41,8 @@ export default async function handler(req,res){
             if(!answer)continue;
             const sent=await sendWhatsAppText(m.external_id,answer);
             await fetch(url+'/rest/v1/vila_send_log',{method:'POST',headers,body:JSON.stringify({inbox_id:m.id,channel:'WhatsApp',provider_id:String(sent.messages?.[0]?.id||''),sent_by:null})});
+            const status=answer.includes('Já encaminhei você para a equipe')?'human_review':'answered';
+            await fetch(url+'/rest/v1/vila_inbox?id=eq.'+encodeURIComponent(m.id),{method:'PATCH',headers,body:JSON.stringify({reply:answer,automation_status:status})});
           }catch{/* Mantém a conversa para atendimento humano. */}
         }
       }
