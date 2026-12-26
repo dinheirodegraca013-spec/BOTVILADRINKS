@@ -47,6 +47,31 @@ export default async function handler(req,res){
     }else if(action==='queue'){
       const count=await supa('/rest/v1/rpc/vila_queue_instagram',{token,method:'POST',body:{p_campaign:b.id}});
       return res.status(200).json({ok:true,count});
+    }else if(action==='event'){
+      const title=cleanText(b.title,160),venue=cleanText(b.venue,240);
+      const starts=new Date(b.starts_at);
+      if(!title||!venue||!Number.isFinite(starts.getTime()))bad('Evento inválido.');
+      const capacity=b.capacity===''||b.capacity==null?null:Number(b.capacity);
+      if(capacity!==null&&(!Number.isInteger(capacity)||capacity<1))bad('Capacidade inválida.');
+      const [event]=await insert('vila_events',token,{title,venue,starts_at:starts.toISOString(),capacity,flyer_url:cleanText(b.flyer_url,1000),status:['draft','published','closed'].includes(b.status)?b.status:'published'});
+      return res.status(200).json({ok:true,event});
+    }else if(action==='rsvp'){
+      const name=cleanText(b.name,120),address=cleanText(b.address,180);
+      if(!b.event_id||!name||!address)bad('RSVP inválido.');
+      const [event]=await table('vila_events',token,'select=*&id=eq.'+encodeURIComponent(b.event_id));
+      if(!event||event.status!=='published')bad('Evento indisponível.',404);
+      const existing=await table('vila_rsvps',token,'select=id&event_id=eq.'+encodeURIComponent(event.id)+'&address=eq.'+encodeURIComponent(address));
+      if(existing.length)return res.status(200).json({ok:true,duplicate:true,id:existing[0].id});
+      const count=await table('vila_rsvps',token,'select=id&event_id=eq.'+encodeURIComponent(event.id)+'&status=eq.confirmed');
+      if(event.capacity&&count.length>=event.capacity)bad('Evento lotado.',409);
+      const [contact]=await table('vila_contacts',token,'select=id&address=eq.'+encodeURIComponent(address)+'&limit=1');
+      const [rsvp]=await insert('vila_rsvps',token,{event_id:event.id,contact_id:contact?.id||null,name,address,source:cleanText(b.source,60)||'panel'});
+      return res.status(200).json({ok:true,rsvp});
+    }else if(action==='event_report'){
+      const events=await table('vila_events',token,'select=*&order=starts_at.desc&limit=100');
+      const rsvps=await table('vila_rsvps',token,'select=*&order=created_at.desc&limit=10000');
+      const report=events.map(e=>({event:e,confirmed:rsvps.filter(r=>r.event_id===e.id&&r.status==='confirmed').length,checked_in:rsvps.filter(r=>r.event_id===e.id&&r.status==='checked_in').length,cancelled:rsvps.filter(r=>r.event_id===e.id&&r.status==='cancelled').length}));
+      return res.status(200).json({events:report,total_confirmed:rsvps.filter(r=>r.status==='confirmed').length});
     }else if(action==='flow'){
       const title=cleanText(b.title,120),keyword=cleanText(b.keyword,100);
       if(!title||!keyword||!channels.includes(b.channel)||!['Mensagem','Comentário','Story'].includes(b.trigger)||!Array.isArray(b.steps)||!b.steps.length||b.steps.length>20)bad('Fluxo inválido.');
