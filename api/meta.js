@@ -1,5 +1,5 @@
 import {timingSafeEqual} from 'node:crypto';
-import {signatureValid,normalizeMeta} from '../lib/logic.js';
+import {signatureValid,normalizeMeta,classifyInboxText} from '../lib/logic.js';
 import {rawBody} from '../lib/raw.js';
 import {sendInstagram,sendWhatsAppText} from '../lib/meta.js';
 import {answerVilaDrinks} from '../lib/openai.js';
@@ -26,7 +26,7 @@ export default async function handler(req,res){
     const key=process.env.SUPABASE_SERVICE_ROLE_KEY,url=process.env.SUPABASE_URL?.replace(/\/$/,'');
     if(!key||!url)return res.status(503).end();
     if(events.length){
-      const rows=events.map(e=>({...e,name:'Contato',reply:''}));
+      const rows=events.map(e=>({...e,name:'Contato',reply:'',topic:classifyInboxText(e.text),automation_status:'received'}));
       const r=await fetch(url+'/rest/v1/vila_inbox?on_conflict=event_id',{method:'POST',
         headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=representation'},body:JSON.stringify(rows)});
       if(!r.ok)return res.status(503).end();
