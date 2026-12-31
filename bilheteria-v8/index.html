@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f5ef">
+<meta name="description" content="Prévia privada do catálogo Vila Drinks em Guarujá. Navegação e seleção demonstrativas, sem vendas reais.">
+<title>Vila Drinks | Agenda de eventos</title>
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Pular para o conteúdo</a>
+<div class="notice"><span>PRÉVIA PRIVADA</span> Agenda e escolhas demonstrativas. Não realiza vendas.</div>
+<header class="header">
+  <div class="wrap topbar">
+    <a class="brand" href="#home" aria-label="Vila Drinks, início">VILA DRINKS<span>GUARUJÁ • 013</span></a>
+    <nav aria-label="Menu principal">
+      <a class="navlink desktop" data-nav="events" href="#eventos">Eventos</a>
+      <a class="navlink desktop" data-nav="clubs" href="#casas">Nossas casas</a>
+      <a class="my-tickets" data-nav="tickets" href="#meus-ingressos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4V6Z"/><path d="M13 6v3m0 2v2m0 2v3"/></svg><span>Meus ingressos</span><b id="ticketBadge" hidden>0</b></a>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="content" tabindex="-1">
+<section id="homeScreen">
+  <section class="upcoming-section" aria-labelledby="upcomingTitle"><div class="upcoming-heading"><h2 id="upcomingTitle">Próximos eventos</h2><span>VILA DRINKS · GUARUJÁ</span></div>
+  <div class="hero upcoming-hero" id="upcomingHero">
+    <div class="hero-text">
+      <p class="eyebrow" id="upcomingLabel">Em destaque · Próximo evento</p>
+      <h1 id="heroTitle">Próximo evento.</h1>
+      <p class="lede" id="upcomingDescription">Programação a confirmar. Assim que a próxima edição for anunciada, ela aparece aqui com flyer, data, horário e local.</p>
+      <dl class="upcoming-facts" id="upcomingFacts" hidden><div><dt>Data e horário</dt><dd id="upcomingDate"></dd></div><div><dt>Local</dt><dd id="upcomingVenue"></dd></div></dl>
+      <div class="hero-buttons" id="upcomingActions"><a class="btn primary" href="#eventos">Ver programação</a><a class="text-link" href="#casas">Conhecer as casas</a></div>
+    </div>
+    <div class="upcoming-media" id="upcomingMedia">
+      <div class="next-placeholder"><span>VILA DRINKS · GUARUJÁ</span><strong>Agenda em<br>atualização.</strong><small>Data e flyer da próxima edição a confirmar.</small></div>
+    </div>
+  </div>
+  </section>
+  <section class="events-section" id="eventos" aria-labelledby="agendaTitle">
+    <div class="section-head">
+      <div><p class="eyebrow dark">Quatro noites, um destino</p><h2 id="agendaTitle">Escolha o seu rolê.</h2></div>
+      <p class="section-note">Confira a agenda e simule sua participação.</p>
+    </div>
+    <div class="filterbar" aria-label="Filtrar por local">
+      <button data-filter="all" aria-pressed="true">Todos os eventos</button>
+      <button data-filter="club" aria-pressed="false">Club Vila</button>
+      <button data-filter="lounge" aria-pressed="false">Lounge 5 Pontas</button>
+    </div>
+    <div class="grid" id="eventGrid"></div>
+  </section>
+  <section class="weekly-section" aria-labelledby="weeklyTitle">
+    <div class="section-head"><div><p class="eyebrow dark">Programação recorrente</p><h2 id="weeklyTitle">O Vila na semana.</h2></div><p class="section-note">Dias habituais. Próximas datas e locais a confirmar.</p></div>
+    <div class="weekly-panel"><div class="agenda-list" id="weeklyAgenda"></div><img id="heroAlien" class="hero-alien" alt="Mascote alien original Vila Drinks" hidden></div>
+  </section>
+  <section id="casas" class="houses" aria-labelledby="housesTitle">
+    <div class="section-head"><div><p class="eyebrow dark">Guarujá • SP</p><h2 id="housesTitle">Nossas casas.</h2></div></div>
+    <div class="house-grid">
+      <article class="house"><div class="house-head"><span class="house-label">V2</span><h3>Club Vila Drinks</h3></div><p>Av. Dois, 174<br>Vila Zilda, Guarujá</p><button data-house="club" class="text-link">Ver programação do Club Vila</button></article>
+      <article class="house"><div class="house-head"><span class="house-label">5P</span><h3>Lounge 5 Pontas</h3></div><p>Rua Belo Horizonte, 14<br>Vila Zilda, Guarujá</p><button data-house="lounge" class="text-link">Ver programação do Lounge</button></article>
+    </div>
+  </section>
+</section>
+<section id="eventScreen" hidden aria-labelledby="eventName">
+  <nav class="breadcrumb" aria-label="Localização na página"><a href="#eventos">Eventos</a><span>/</span><span id="breadcrumbName"></span></nav>
+  <div class="event-layout">
+    <div><div id="detailCover" class="cover detail-cover"></div><p id="eventArtNote" class="asset-caption" hidden></p><details class="historical-edition" id="historicalEdition" hidden><summary>Ver edição anterior · 29/12/2026</summary><p>Arquivo histórico da Plena Terça no Club V2. Não representa a próxima edição.</p><img src="./assets/plena-2912.webp" alt="Flyer histórico da Plena Terça, 29 de dezembro de 2026" loading="lazy"></details></div>
+    <div class="event-info">
+      <p class="eyebrow dark" id="eventDay"></p><h1 id="eventName" tabindex="-1"></h1>
+      <dl class="fact-list">
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16"/></svg> Data</dt><dd id="eventDate">Data e atrações a confirmar</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.3 7-12A7 7 0 0 0 5 9c0 5.7 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg> <span id="eventVenueLabel">Local habitual</span></dt><dd id="eventVenue"></dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8L12 4Z"/></svg> Lista VIP</dt><dd id="eventVipAvailability">Disponibilidade a confirmar</dd></div>
+      </dl>
+      <div class="empty" id="archivedNotice" hidden><h2>Esta edição encerrou.</h2><p>Veja somente a memória do evento. Não há novas inscrições nem seleção de ingressos para esta edição.</p><a class="btn primary" href="#eventos">Ver eventos ativos</a></div>
+      <section class="selector" id="selector" aria-labelledby="selectorTitle">
+        <p class="eyebrow dark">Simule sua escolha</p>
+        <h2 id="selectorTitle">Como quer curtir?</h2>
+        <p id="noEditionOptions" hidden>Nenhuma modalidade está disponível nesta edição. Consulte os detalhes do evento.</p>
+        <div class="modebar" id="editionModes" role="group" aria-label="Modalidade">
+          <button id="vipTab" aria-controls="vipPanel" aria-pressed="true">Lista VIP</button>
+          <button id="ticketTab" aria-controls="ticketPanel" aria-pressed="false">Ingressos</button>
+        </div>
+        <form id="vipPanel" novalidate>
+          <h3>Lista VIP</h3><p>Use um nome fictício. Nenhuma informação é enviada ou armazenada fora desta sessão.</p>
+          <label for="vipName">Nome demonstrativo</label><input id="vipName" maxlength="60" autocomplete="off" placeholder="Ex.: Convidado Demo" required>
+          <button type="submit" class="btn primary">Simular inclusão na lista VIP</button>
+        </form>
+        <section id="ticketPanel" hidden>
+          <h3>Selecione a quantidade</h3><p>Valor de teste: <strong>R$ 25,00</strong> por ingresso, somente para demonstrar o cálculo. Não é um preço anunciado.</p>
+          <div class="quantity-row"><span>Ingresso demonstrativo</span><div class="quantity"><button id="minus" aria-label="Diminuir quantidade">−</button><output id="qty" aria-live="polite">1</output><button id="plus" aria-label="Aumentar quantidade">+</button></div></div>
+          <div class="total"><span>Total ilustrativo</span><strong id="total">R$ 25,00</strong></div>
+          <button id="ticketConfirm" class="btn primary">Simular seleção</button>
+        </section>
+        <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+        <a id="historyLink" class="text-link history-link" href="#meus-ingressos" hidden>Ver minhas escolhas</a>
+      </section>
+    </div>
+  </div>
+  <div class="mobile-actions" id="mobileActions"><button id="mobileVip" class="btn primary">Lista VIP</button><button id="mobileTicket" class="btn secondary">Ingressos</button></div>
+</section>
+<section class="history" id="ticketsScreen" hidden aria-labelledby="ticketsTitle">
+  <nav class="breadcrumb" aria-label="Localização na página"><a href="#eventos">Eventos</a><span>/</span><span>Minhas escolhas</span></nav>
+  <p class="eyebrow dark">Nesta sessão</p><h1 id="ticketsTitle" tabindex="-1">Meus ingressos.</h1>
+  <p class="history-desc">Acompanhe apenas o que você simulou nesta prévia. Nada foi comprado, reservado ou emitido.</p>
+  <div id="savedChoices"></div>
+  <div id="historyActions" hidden><button id="clearChoices" class="btn secondary">Limpar escolhas</button><a class="btn primary" href="#eventos">Explorar eventos</a></div>
+</section>
+<section class="history staff-screen" id="staffScreen" hidden aria-labelledby="staffTitle">
+  <nav class="breadcrumb" aria-label="Localização na página"><a href="#eventos">Eventos</a><span>/</span><span>Portaria</span></nav>
+  <p class="eyebrow dark">Equipe Vila Drinks · maquete de interface</p>
+  <h1 id="staffTitle" tabindex="-1">Área da portaria.</h1>
+  <p class="staff-notice"><strong>DEMONSTRAÇÃO — não informe credenciais.</strong> Nenhuma conta, autenticação, lista real ou validação de ingresso está disponível nesta prévia.</p>
+  <div class="staff-grid">
+    <article class="staff-card" aria-labelledby="staffAccess">
+      <p class="eyebrow dark">Modelo de tela</p>
+      <h2 id="staffAccess">Acesso da equipe</h2>
+      <p>Visual proposto para os colaboradores da portaria.</p>
+      <label for="staffUser">Usuário</label><input id="staffUser" disabled placeholder="Usuário (indisponível)" autocomplete="off">
+      <label for="staffPassword">Senha</label><input id="staffPassword" type="password" disabled placeholder="Senha (indisponível)" autocomplete="off">
+      <button class="btn primary" disabled>Entrar · indisponível</button>
+      <p class="staff-footnote">Estrutura visual sem formulário e sem envio de dados.</p>
+    </article>
+    <div class="staff-modules">
+      <article class="staff-card"><p class="eyebrow dark">Área demonstrativa</p><h2>Lista VIP</h2><p>Espaço reservado para a interface da lista de convidados.</p><div class="staff-empty"><strong>Modelo em branco</strong><span>Nenhum convidado ou registro real nesta prévia.</span></div>
+      <div class="staff-print-tools"><label for="staffEvent">Evento do modelo</label><select id="staffEvent"><option value="plena-terca">Plena Terça</option><option value="sexta-absoluta">Sexta Absoluta</option><option value="sabado-on">Sábado On</option><option value="climinha-de-pagode">Climinha de Pagode</option></select>
+      <div class="staff-tool-buttons"><a id="staffExcel" class="btn secondary" href="./models/plena-terca.xlsx" download>Baixar Excel (.xlsx)</a><button id="staffPrint" class="btn secondary" type="button">Imprimir modelo</button></div></div></article>
+      <article class="staff-card"><p class="eyebrow dark">Área demonstrativa</p><h2>Validador</h2><p>Espaço reservado para a interface de ingressos na portaria.</p><div class="staff-empty"><strong>Validação não disponível</strong><span>Nenhum código, ingresso ou leitor ativo nesta prévia.</span></div></article>
+    </div>
+  </div>
+  <a class="text-link" href="#eventos">Voltar à vitrine de eventos</a>
+  <section class="staff-print-sheet"><h2>Vila Drinks · Lista VIP em branco</h2><p id="staffPrintEvent">Plena Terça</p><p>Data: ____________________ &nbsp; Total de entradas: __________</p><p>MODELO DEMONSTRATIVO · sem registros reais.</p><table><thead><tr><th>Nº</th><th>Nome</th><th>Status / entrada</th><th>Check manual</th></tr></thead><tbody><tr><td>1</td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td></tr><tr><td>4</td><td></td><td></td><td></td></tr><tr><td>5</td><td></td><td></td><td></td></tr><tr><td>6</td><td></td><td></td><td></td></tr><tr><td>7</td><td></td><td></td><td></td></tr><tr><td>8</td><td></td><td></td><td></td></tr><tr><td>9</td><td></td><td></td><td></td></tr><tr><td>10</td><td></td><td></td><td></td></tr><tr><td>11</td><td></td><td></td><td></td></tr><tr><td>12</td><td></td><td></td><td></td></tr><tr><td>13</td><td></td><td></td><td></td></tr><tr><td>14</td><td></td><td></td><td></td></tr><tr><td>15</td><td></td><td></td><td></td></tr><tr><td>16</td><td></td><td></td><td></td></tr><tr><td>17</td><td></td><td></td><td></td></tr><tr><td>18</td><td></td><td></td><td></td></tr><tr><td>19</td><td></td><td></td><td></td></tr><tr><td>20</td><td></td><td></td><td></td></tr></tbody></table></section>
+</section>
+<section class="history" id="notFoundScreen" hidden><p class="eyebrow dark">Agenda</p><h1>Evento não encontrado.</h1><p>Volte à programação e escolha um dos eventos disponíveis na prévia.</p><a class="btn primary" href="#eventos">Ver eventos</a></section>
+<details class="materials" id="materialEditor">
+  <summary><span>Materiais oficiais</span><small>Área privada de visualização</small></summary>
+  <div class="material-body"><p>Escolha os próprios flyers e o alien original para visualizar no layout. Os arquivos ficam somente nesta aba e não são enviados, publicados ou gravados.</p>
+    <div class="asset-controls" id="assetControls"></div>
+    <button id="resetAssets" class="text-link">Limpar arquivos selecionados</button>
+  </div>
+</details>
+</main>
+<footer><div class="wrap footer-content"><div class="footer-brand">VILA DRINKS <span>GUARUJÁ • 013</span></div><p>Prévia demonstrativa, sem dados de clientes, reservas, vendas, pagamentos ou emissão de ingressos.</p><a class="text-link staff-footer-link" href="#portaria">Área da portaria · demonstração</a></div></footer>
+</body>
+</html>
